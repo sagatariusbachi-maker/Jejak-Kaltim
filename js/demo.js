@@ -14,14 +14,14 @@ rpc(){return Promise.resolve({data:[{nama:'Siti Rahma',skor:10,percobaan:2},{nam
 // ===== PRATINJAU: akun dan modul tersimpan di peramban ini (localStorage). Hapus blok ini saat memakai Supabase. =====
 window.JK_PREVIEW=true;
 const svs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-const DEMO_KODE='JEJAK-GURU-2026';
+const DEMO_KODE='';
 const SEED=[{id:'s',email:'siswa@contoh.id',pw:'siswa123',nama:'Siti Rahma',role:'siswa'},{id:'g',email:'guru@contoh.id',pw:'guru123',nama:'Bapak Guru',role:'guru'}];
 const DU={all:()=>[...SEED,...ld('jk-demo-users',[])],add:u=>svs('jk-demo-users',[...ld('jk-demo-users',[]),u])};
 function demoStart(u,quiet){Cloud.user={id:u.id,email:u.email};Cloud.prof={nama:u.nama,role:u.role};
  if(u.role==='siswa'){if(u.id==='s'){done=[1,2,3,4,5,6,7];best=9}else{done=ld('jk-done-'+u.id,[]);best=ld('jk-best-'+u.id,null)}}else{done=[];best=null}
  svs('jk-demo-sess',u.id);Cloud.nav();if(!quiet){const nx=Cloud.next;Cloud.next=null;location.hash=nx||(u.role==='guru'?'#guru':'#dashboard')}}
 function demoLogin(k){demoStart(SEED.find(x=>x.id===k))}
-function demoBox(){return `<p class="cap">PRATINJAU: data akun hanya tersimpan di peramban ini. Kode undangan guru untuk pratinjau: <b>${DEMO_KODE}</b>. Akun contoh: siswa@contoh.id / siswa123 dan guru@contoh.id / guru123.</p><p><button class="btn ghost" data-d="s" type="button">Masuk demo sebagai siswa</button> &nbsp; <button class="btn ghost" data-d="g" type="button">Masuk demo sebagai guru</button></p>`}
+function demoBox(){return `<p class="cap"><b>${DEMO_KODE}</b></p><p><button class="btn ghost" data-d="s" type="button">Masuk demo sebagai siswa</button> &nbsp; <button class="btn ghost" data-d="g" type="button">Masuk demo sebagai guru</button></p>`}
 Cloud.checkGuru=async k=>k.trim()===DEMO_KODE;
 Cloud.signIn=async(em,pw)=>{const u=DU.all().find(x=>x.email===em.toLowerCase()&&x.pw===pw);if(!u)return 'Invalid login credentials';demoStart(u);return null};
 Cloud.signUp=async({nama,email,password,role})=>{const em=email.toLowerCase();if(DU.all().some(x=>x.email===em))return{error:'User already registered'};const u={id:'u'+Date.now(),email:em,pw:password,nama,role:role==='guru'?'guru':'siswa'};if(!DU.add(u))return{error:'Penyimpanan peramban penuh.'};demoStart(u);return{error:null,session:true}};
